@@ -1,8 +1,8 @@
 import re
 import os
+import csv
 import pickle
 import logging
-import pandas as pd
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
 from src.preprocessing import clean_text
@@ -57,24 +57,25 @@ def load_skills_set() -> set:
     if os.path.exists(RAW_SKILLS_CSV):
         try:
             logger.info("Building skills set from raw CSV...")
-            df = pd.read_csv(RAW_SKILLS_CSV)
-            skills = df['skill'].dropna().astype(str).str.strip().str.lower().unique()
-            
+            raw_skills = []
+            with open(RAW_SKILLS_CSV, newline='', encoding='utf-8', errors='replace') as f:
+                reader = csv.DictReader(f)
+                for row in reader:
+                    val = row.get('skill', '')
+                    if val:
+                        raw_skills.append(val.strip().lower())
+
             valid_skills = set()
-            for s in skills:
-                # 1. Skip if empty
+            for s in raw_skills:
                 if not s:
                     continue
-                # 2. Skip if it is a stop word or generic resume term
                 if s in STOP_WORDS:
                     continue
-                # 3. Skip if it has more than 3 words (too long, likely a sentence)
                 if len(s.split()) > 3:
                     continue
-                # 4. Filter out very short skill names (less than 2 chars, unless common like C or R)
                 if len(s) >= 2 or s in ['c', 'r', 'go']:
                     valid_skills.add(s)
-            
+
             # Save cache
             os.makedirs(os.path.dirname(SKILLS_SET_PATH), exist_ok=True)
             with open(SKILLS_SET_PATH, "wb") as f:

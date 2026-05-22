@@ -1,0 +1,13 @@
+# Lambda-optimized requirements (no mlflow, gunicorn, or pandas)
+# Drops bundle size from ~593 MB to ~330 MB
+
+fastapi>=0.100.0
+uvicorn>=0.20.0          # plain uvicorn, NOT [standard] - saves ~10 MB
+pydantic>=2.0
+python-dotenv>=1.0.0
+pypdf>=3.0.0
+python-docx>=0.8.11
+scikit-learn>=1.0        # needed for TF-IDF + model inference (~80 MB with numpy)
+numpy>=1.20.0
+python-multipart>=0.0.6
+mangum>=0.17.0           # Lambda handler adapter for ASGI/FastAPI
